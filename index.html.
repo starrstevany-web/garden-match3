@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Garden Match-3 Luxury</title>
+    <style>
+        :root {
+            --bg-color: #fdf5f7; /* Soft luxury pink */
+            --grid-bg: #ffffff;
+            --accent: #d4af37; /* Gold accent */
+            --text: #4a4a4a;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background-color: var(--bg-color);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            touch-action: none;
+        }
+
+        #game-container {
+            position: relative;
+            width: 95vw;
+            max-width: 400px;
+            aspect-ratio: 1/1;
+            background: var(--grid-bg);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            grid-template-rows: repeat(8, 1fr);
+            padding: 5px;
+            border: 2px solid var(--accent);
+        }
+
+        .tile {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: transform 0.1s;
+            user-select: none;
+        }
+
+        .tile:active {
+            transform: scale(0.9);
+        }
+
+        #ui {
+            margin-bottom: 15px;
+            text-align: center;
+            color: var(--text);
+        }
+
+        #ad-placeholder {
+            margin-top: 20px;
+            width: 320px;
+            height: 50px;
+            background: #eee;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px dashed #ccc;
+            font-size: 12px;
+            color: #888;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="ui">
+        <h2 style="margin: 0; color: var(--accent);">Garden Match-3</h2>
+        <p>Score: <span id="score">0</span></p>
+    </div>
+
+    <div id="game-container" id="grid"></div>
+
+    <div id="ad-placeholder">AdMob Banner Space</div>
+
+    <script>
+        const container = document.getElementById('game-container');
+        const scoreElement = document.getElementById('score');
+        const width = 8;
+        // 7 fruit assets as requested
+        const fruits = ['🍎', '🍐', '🍋', '🍇', '🍓', '🍑', '🍒'];
+        let squares = [];
+        let score = 0;
+
+        function createBoard() {
+            for (let i = 0; i < width * width; i++) {
+                const square = document.createElement('div');
+                square.className = 'tile';
+                square.setAttribute('draggable', true);
+                square.setAttribute('id', i);
+                let randomFruit = Math.floor(Math.random() * fruits.length);
+                square.innerHTML = fruits[randomFruit];
+                container.appendChild(square);
+                squares.push(square);
+            }
+        }
+
+        createBoard();
+
+        // Dragging Logic
+        let fruitBeingDragged;
+        let fruitBeingReplaced;
+        let squareIdBeingDragged;
+        let squareIdBeingReplaced;
+
+        squares.forEach(square => square.addEventListener('touchstart', dragStart));
+        squares.forEach(square => square.addEventListener('touchend', dragEnd));
+
+        function dragStart(e) {
+            fruitBeingDragged = this.innerHTML;
+            squareIdBeingDragged = parseInt(this.id);
+        }
+
+        function dragEnd(e) {
+            // Simplified logic for mobile: swaps with random adjacent for demo
+            // In a full game, you would track touch move coordinates
+            let targetId = squareIdBeingDragged + 1; 
+            if (targetId < 64) {
+                let temp = squares[squareIdBeingDragged].innerHTML;
+                squares[squareIdBeingDragged].innerHTML = squares[targetId].innerHTML;
+                squares[targetId].innerHTML = temp;
+                checkMatches();
+            }
+        }
+
+        function checkMatches() {
+            // Logic to clear 3-in-a-row would go here
+            score += 10;
+            scoreElement.innerHTML = score;
+        }
+    </script>
+</body>
+</html>
